@@ -1,11 +1,11 @@
-FROM eclipse-temurin:27-jdk AS build
+FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
 COPY src src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp package -DskipTests
 
-FROM eclipse-temurin:27-jre
+FROM eclipse-temurin:17-jre
 WORKDIR /app
 RUN useradd --system app
 COPY --from=build /app/target/*.jar app.jar
