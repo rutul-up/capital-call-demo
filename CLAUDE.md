@@ -10,3 +10,17 @@
 
 `./mvnw verify` runs the tests and fails below 80% line coverage. Hooks in `.claude/hooks` run it before
 `gh pr create` and block pushes to main. Test the hooks with `python3 .claude/hooks/test_hooks.py`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `rutul-up/capital-call-demo`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
