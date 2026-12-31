@@ -9,10 +9,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,6 +35,17 @@ class CapitalCallApiTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    /** Keeps the fixed due date below in the future, whenever the tests run. */
+    @TestConfiguration
+    static class FixedClock {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(Instant.parse("2027-01-01T12:00:00Z"), ZoneOffset.UTC);
+        }
+    }
 
     @Test
     void createsACallAndReturnsEachShare() throws Exception {
@@ -80,12 +97,35 @@ class CapitalCallApiTest {
                 .andExpect(status().reason("Capital call 999 not found"));
     }
 
+    @Test
+    @Transactional
+    void rejectsACallThatPushesTheTotalAboveTheCommitments() throws Exception {
+        jdbc.update("insert into fund (id, name) values (3, 'Small Fund'), (4, 'Other Fund')");
+        jdbc.update("""
+                insert into investor (id, fund_id, name, commitment) values
+                    (31, 3, 'First', 500000.00),
+                    (32, 3, 'Second', 1500000.00),
+                    (41, 4, 'Other', 1000000.00)
+                """);
+        createCall(4).andExpect(status().isCreated());
+
+        createCall(3).andExpect(status().isCreated());
+        createCall(3).andExpect(status().isCreated());
+        createCall(3, "0.01")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().reason("Total calls would exceed the fund's commitments of 2000000.00"));
+    }
+
     private ResultActions createCall(long fundId) throws Exception {
+        return createCall(fundId, "1000000.00");
+    }
+
+    private ResultActions createCall(long fundId, String amount) throws Exception {
         return mockMvc.perform(post("/funds/{fundId}/capital-calls", fundId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"amount": 1000000.00, "dueDate": "2027-01-31"}
-                        """));
+                        {"amount": %s, "dueDate": "2027-01-31"}
+                        """.formatted(amount)));
     }
 
     private void expectTheMillionDollarCall(ResultActions result) throws Exception {
