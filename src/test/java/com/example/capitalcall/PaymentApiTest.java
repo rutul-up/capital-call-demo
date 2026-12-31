@@ -1,6 +1,7 @@
 package com.example.capitalcall;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,12 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Each test pays against its own $1,000.00 call, split 333.34, 333.33 and 333.33. */
 @SpringBootTest
@@ -33,6 +34,12 @@ class PaymentApiTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private PaymentService payments;
+
+    @Autowired
+    private TransactionTemplate transaction;
 
     private Number callId;
 
@@ -109,23 +116,22 @@ class PaymentApiTest {
 
     @Test
     void simultaneousPaymentsCannotOverpayAShare() throws Exception {
-        List<Callable<Integer>> fullPayments = new ArrayList<>();
-        for (int i = 0; i < 8; i++) {
-            String reference = "WIRE-" + i;
-            fullPayments.add(() -> pay(1, "333.34", reference).andReturn().getResponse().getStatus());
-        }
-
-        ExecutorService threads = Executors.newFixedThreadPool(fullPayments.size());
-        List<Integer> statuses = new ArrayList<>();
+        ExecutorService otherRequest = Executors.newSingleThreadExecutor();
         try {
-            for (Future<Integer> result : threads.invokeAll(fullPayments)) {
-                statuses.add(result.get());
-            }
-        } finally {
-            threads.shutdownNow();
-        }
+            Future<Integer> second = transaction.execute(status -> {
+                payments.record(callId.longValue(), new PaymentRequest(1L, new BigDecimal("333.34"), "WIRE-1"));
+                Future<Integer> request = otherRequest.submit(
+                        () -> pay(1, "333.34", "WIRE-2").andReturn().getResponse().getStatus());
+                // The first payment is not committed yet, so the second must wait for it.
+                assertThatExceptionOfType(TimeoutException.class)
+                        .isThrownBy(() -> request.get(300, TimeUnit.MILLISECONDS));
+                return request;
+            });
 
-        assertThat(statuses).containsExactlyInAnyOrder(201, 422, 422, 422, 422, 422, 422, 422);
+            assertThat(second.get(5, TimeUnit.SECONDS)).isEqualTo(422);
+        } finally {
+            otherRequest.shutdownNow();
+        }
         outstanding().andExpect(money("$.totals.paid", "333.34"));
     }
 
