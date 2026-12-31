@@ -14,9 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -25,9 +27,31 @@ class CapitalCallApiTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @Test
     void createsACallAndReturnsEachShare() throws Exception {
         expectTheMillionDollarCall(createCall(1).andExpect(status().isCreated()));
+    }
+
+    @Test
+    @Transactional
+    void splitsByTheCommitmentsOfTheFund() throws Exception {
+        jdbc.update("insert into fund (id, name) values (2, 'Unequal Fund')");
+        jdbc.update("""
+                insert into investor (id, fund_id, name, commitment) values
+                    (21, 2, 'Small', 1000000.00),
+                    (22, 2, 'Large', 3000000.00)
+                """);
+
+        createCall(2)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.shares", hasSize(2)))
+                .andExpect(jsonPath("$.shares[0].investorId").value(21))
+                .andExpect(money("$.shares[0].amount", "250000.00"))
+                .andExpect(jsonPath("$.shares[1].investorId").value(22))
+                .andExpect(money("$.shares[1].amount", "750000.00"));
     }
 
     @Test
