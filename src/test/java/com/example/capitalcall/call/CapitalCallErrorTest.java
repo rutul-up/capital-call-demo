@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

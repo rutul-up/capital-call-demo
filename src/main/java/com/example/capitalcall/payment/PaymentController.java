@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

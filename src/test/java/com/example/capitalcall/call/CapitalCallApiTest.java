@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
 import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.hasSize;

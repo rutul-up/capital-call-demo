@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

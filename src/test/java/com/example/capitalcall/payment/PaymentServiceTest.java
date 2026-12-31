@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -8,8 +8,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.example.capitalcall.call.CapitalCall;
+import com.example.capitalcall.call.CapitalCallFixture;
+import com.example.capitalcall.call.CapitalCallRepository;
+import com.example.capitalcall.fund.Investor;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,9 +40,9 @@ class PaymentServiceTest {
 
     @BeforeEach
     void setUp() {
-        CapitalCall call = new CapitalCall(null, new BigDecimal("150.00"), LocalDate.of(2099, 1, 31));
-        call.addShare(investor(1, "First"), new BigDecimal("100.00"));
-        call.addShare(investor(2, "Second"), new BigDecimal("50.00"));
+        CapitalCall call = CapitalCallFixture.call("150.00");
+        CapitalCallFixture.addShare(call, investor(1, "First"), new BigDecimal("100.00"));
+        CapitalCallFixture.addShare(call, investor(2, "Second"), new BigDecimal("50.00"));
         when(capitalCalls.findById(CALL_ID)).thenReturn(Optional.of(call));
         when(capitalCalls.findWithLockById(CALL_ID)).thenReturn(Optional.of(call));
 

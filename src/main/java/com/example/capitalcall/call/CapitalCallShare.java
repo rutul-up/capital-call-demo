@@ -1,5 +1,6 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
+import com.example.capitalcall.fund.Investor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,7 +11,7 @@ import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 
 @Entity
-class CapitalCallShare {
+public class CapitalCallShare {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,11 +35,11 @@ class CapitalCallShare {
         this.amount = amount;
     }
 
-    Investor getInvestor() {
+    public Investor getInvestor() {
         return investor;
     }
 
-    BigDecimal getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 }

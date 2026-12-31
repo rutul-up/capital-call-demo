@@ -1,5 +1,7 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
+import com.example.capitalcall.fund.Fund;
+import com.example.capitalcall.fund.Investor;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-class CapitalCall {
+public class CapitalCall {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,7 +50,7 @@ class CapitalCall {
         shares.add(new CapitalCallShare(this, investor, shareAmount));
     }
 
-    Long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -64,7 +66,7 @@ class CapitalCall {
         return dueDate;
     }
 
-    List<CapitalCallShare> getShares() {
+    public List<CapitalCallShare> getShares() {
         return shares;
     }
 }

@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.fund;
 
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.QueryHints;
 
-interface FundRepository extends JpaRepository<Fund, Long> {
+public interface FundRepository extends JpaRepository<Fund, Long> {
 
     /** Locks the fund until the transaction ends, and fails at once if it is already locked. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

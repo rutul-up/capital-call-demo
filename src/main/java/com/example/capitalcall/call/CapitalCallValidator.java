@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.call;
 
 import java.math.BigDecimal;
 import java.time.Clock;
