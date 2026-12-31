@@ -37,7 +37,7 @@ class DemoFundApiTest {
     void call1IsFullyPaid() throws Exception {
         expectCall(1, "2000000.00", startupDate().minusDays(60), "1000000.00", "600000.00", "400000.00");
 
-        outstanding(1)
+        outstanding(1, 3)
                 .andExpect(balance(0, 101, "1000000.00", "0.00"))
                 .andExpect(balance(1, 102, "600000.00", "0.00"))
                 .andExpect(balance(2, 103, "400000.00", "0.00"))
@@ -49,11 +49,39 @@ class DemoFundApiTest {
     void call2IsPartlyPaid() throws Exception {
         expectCall(2, "1000000.01", startupDate().plusDays(30), "500000.01", "300000.00", "200000.00");
 
-        outstanding(2)
+        outstanding(2, 3)
                 .andExpect(balance(0, 101, "500000.01", "0.00"))
                 .andExpect(balance(1, 102, "100000.00", "200000.00"))
                 .andExpect(balance(2, 103, "0.00", "200000.00"))
                 .andExpect(money("$.totals.outstanding", "400000.00"));
+    }
+
+    @Test
+    void call3IsPastDueWithNothingPaid() throws Exception {
+        mockMvc.perform(get("/capital-calls/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fundId").value(20))
+                .andExpect(money("$.amount", "5000000.00"))
+                .andExpect(jsonPath("$.dueDate").value(startupDate().minusDays(30).toString()))
+                .andExpect(jsonPath("$.shares", hasSize(2)))
+                .andExpect(jsonPath("$.shares[0].investorId").value(201))
+                .andExpect(money("$.shares[0].amount", "2500000.00"))
+                .andExpect(jsonPath("$.shares[1].investorId").value(202))
+                .andExpect(money("$.shares[1].amount", "2500000.00"));
+
+        outstanding(3, 2)
+                .andExpect(balance(0, 201, "0.00", "2500000.00"))
+                .andExpect(balance(1, 202, "0.00", "2500000.00"))
+                .andExpect(money("$.totals.outstanding", "5000000.00"));
+    }
+
+    @Test
+    @Transactional
+    void anyNewCallOnDemoFundIIIIsRejected() throws Exception {
+        postJson("/funds/20/capital-calls", """
+                {"amount": 0.01, "dueDate": "2099-01-31"}
+                """)
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test
@@ -76,7 +104,7 @@ class DemoFundApiTest {
                 """)
                 .andExpect(status().isCreated());
 
-        outstanding(2).andExpect(balance(1, 102, "150000.00", "150000.00"));
+        outstanding(2, 3).andExpect(balance(1, 102, "150000.00", "150000.00"));
     }
 
     private void expectCall(long id, String amount, LocalDate dueDate, String shareD, String shareE, String shareF)
@@ -95,10 +123,10 @@ class DemoFundApiTest {
                 .andExpect(money("$.shares[2].amount", shareF));
     }
 
-    private ResultActions outstanding(long callId) throws Exception {
+    private ResultActions outstanding(long callId, int investorCount) throws Exception {
         return mockMvc.perform(get("/capital-calls/{id}/outstanding", callId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.investors", hasSize(3)));
+                .andExpect(jsonPath("$.investors", hasSize(investorCount)));
     }
 
     private ResultActions postJson(String path, String body) throws Exception {

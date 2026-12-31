@@ -44,3 +44,22 @@ join (values
     (1000000.01, 102, 100000.00, 'DEMO-2-E')
 ) p (call_amount, investor_id, amount, reference) on p.call_amount = c.amount
 where c.fund_id = 10;
+
+insert into fund (id, name) values (20, 'Demo Fund III');
+
+insert into investor (id, fund_id, name, commitment) values
+    (201, 20, 'Investor G', 2500000.00),
+    (202, 20, 'Investor H', 2500000.00);
+
+-- Loaded after Demo Fund II's calls, so the database assigns this one ID 3.
+insert into capital_call (fund_id, amount, due_date) values
+    (20, 5000000.00, cast(cast(current_timestamp at time zone 'America/New_York' as varchar(10)) as date) - 30);
+
+insert into capital_call_share (capital_call_id, investor_id, amount)
+select c.id, s.investor_id, s.amount
+from capital_call c
+cross join (values
+    (201, 2500000.00),
+    (202, 2500000.00)
+) s (investor_id, amount)
+where c.fund_id = 20;

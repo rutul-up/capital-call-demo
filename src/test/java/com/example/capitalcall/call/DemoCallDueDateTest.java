@@ -26,7 +26,7 @@ class DemoCallDueDateTest {
                 .run("--spring.datasource.url=jdbc:h2:mem:duedates;TIME ZONE=" + serverZone)) {
             assertThat(app.getBean(JdbcTemplate.class)
                     .queryForList("select due_date from capital_call order by id", LocalDate.class))
-                    .containsExactly(startup.minusDays(60), startup.plusDays(30));
+                    .containsExactly(startup.minusDays(60), startup.plusDays(30), startup.minusDays(30));
         }
     }
 }
