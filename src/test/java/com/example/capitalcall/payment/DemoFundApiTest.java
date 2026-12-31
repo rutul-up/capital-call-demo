@@ -57,6 +57,36 @@ class DemoFundApiTest {
     }
 
     @Test
+    void call3IsPastDueWithNothingPaid() throws Exception {
+        mockMvc.perform(get("/capital-calls/3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fundId").value(20))
+                .andExpect(money("$.amount", "5000000.00"))
+                .andExpect(jsonPath("$.dueDate").value(startupDate().minusDays(30).toString()))
+                .andExpect(jsonPath("$.shares", hasSize(2)))
+                .andExpect(jsonPath("$.shares[0].investorId").value(201))
+                .andExpect(money("$.shares[0].amount", "2500000.00"))
+                .andExpect(jsonPath("$.shares[1].investorId").value(202))
+                .andExpect(money("$.shares[1].amount", "2500000.00"));
+
+        mockMvc.perform(get("/capital-calls/3/outstanding"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.investors", hasSize(2)))
+                .andExpect(balance(0, 201, "0.00", "2500000.00"))
+                .andExpect(balance(1, 202, "0.00", "2500000.00"))
+                .andExpect(money("$.totals.outstanding", "5000000.00"));
+    }
+
+    @Test
+    @Transactional
+    void anyNewCallOnDemoFundIIIIsRejected() throws Exception {
+        postJson("/funds/20/capital-calls", """
+                {"amount": 0.01, "dueDate": "2099-01-31"}
+                """)
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
     @Transactional
     void aNewCallOnDemoFundIIStillSaves() throws Exception {
         postJson("/funds/10/capital-calls", """
