@@ -44,8 +44,8 @@ $2,000,000.00 on Demo Fund II, due 60 days before the app started. Nothing is ou
 
 ### Capital call 2: partly paid
 
-$1,000,000.01 on Demo Fund II, due 30 days after the app started. It doesn't split evenly, so the leftover cent goes to
-Investor D, who has the largest commitment.
+$1,000,000.01 on Demo Fund II, due 30 days after the app started. It doesn't split evenly, so the
+leftover cent goes to Investor D, who has the largest commitment.
 
 | Investor | Share | Paid | Outstanding |
 |---|---|---|---|
