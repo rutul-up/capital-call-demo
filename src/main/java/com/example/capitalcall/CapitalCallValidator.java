@@ -3,6 +3,7 @@ package com.example.capitalcall;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,10 +11,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 class CapitalCallValidator {
 
+    /** Due dates follow the New York business day, whatever time zone the server runs in. */
+    private static final ZoneId BUSINESS_ZONE = ZoneId.of("America/New_York");
+
     private final Clock clock;
 
     CapitalCallValidator(Clock clock) {
-        this.clock = clock;
+        this.clock = clock.withZone(BUSINESS_ZONE);
     }
 
     void validate(CapitalCallRequest request) {
