@@ -14,9 +14,11 @@ insert into investor (id, fund_id, name, commitment) values
 
 -- The database assigns call, share and payment IDs, so they can't clash with records created later.
 -- Due dates count from the New York business day on startup, matching CapitalCallValidator.
+-- They are cast through text because H2 converts back to the server's time zone when casting straight to a date.
+-- Shares and payments find their call by its amount, which is unique within Demo Fund II.
 insert into capital_call (fund_id, amount, due_date) values
-    (10, 2000000.00, cast(current_timestamp at time zone 'America/New_York' as date) - 60),
-    (10, 1000000.01, cast(current_timestamp at time zone 'America/New_York' as date) + 30);
+    (10, 2000000.00, cast(cast(current_timestamp at time zone 'America/New_York' as varchar(10)) as date) - 60),
+    (10, 1000000.01, cast(cast(current_timestamp at time zone 'America/New_York' as varchar(10)) as date) + 30);
 
 insert into capital_call_share (capital_call_id, investor_id, amount)
 select c.id, s.investor_id, s.amount
