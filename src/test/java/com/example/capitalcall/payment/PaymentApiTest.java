@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;

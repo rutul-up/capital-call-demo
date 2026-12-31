@@ -1,5 +1,7 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
+import com.example.capitalcall.call.CapitalCall;
+import com.example.capitalcall.fund.Investor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.fund;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,7 +8,7 @@ import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 
 @Entity
-class Investor {
+public class Investor {
 
     @Id
     private Long id;
@@ -25,15 +25,15 @@ class Investor {
     protected Investor() {
     }
 
-    Long getId() {
+    public Long getId() {
         return id;
     }
 
-    String getName() {
+    public String getName() {
         return name;
     }
 
-    BigDecimal getCommitment() {
+    public BigDecimal getCommitment() {
         return commitment;
     }
 }

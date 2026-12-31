@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
 import java.math.BigDecimal;
 

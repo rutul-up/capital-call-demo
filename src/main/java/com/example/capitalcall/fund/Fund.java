@@ -1,4 +1,4 @@
-package com.example.capitalcall;
+package com.example.capitalcall.fund;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,7 +7,7 @@ import jakarta.persistence.OneToMany;
 import java.util.List;
 
 @Entity
-class Fund {
+public class Fund {
 
     @Id
     private Long id;
@@ -21,11 +21,11 @@ class Fund {
     protected Fund() {
     }
 
-    Long getId() {
+    public Long getId() {
         return id;
     }
 
-    List<Investor> getInvestors() {
+    public List<Investor> getInvestors() {
         return investors;
     }
 }

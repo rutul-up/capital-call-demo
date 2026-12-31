@@ -1,5 +1,9 @@
-package com.example.capitalcall;
+package com.example.capitalcall.payment;
 
+import com.example.capitalcall.call.CapitalCall;
+import com.example.capitalcall.call.CapitalCallRepository;
+import com.example.capitalcall.call.CapitalCallShare;
+import com.example.capitalcall.fund.Investor;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
