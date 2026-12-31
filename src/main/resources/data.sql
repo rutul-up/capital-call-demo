@@ -44,3 +44,9 @@ join (values
     (1000000.01, 102, 100000.00, 'DEMO-2-E')
 ) p (call_amount, investor_id, amount, reference) on p.call_amount = c.amount
 where c.fund_id = 10;
+
+insert into fund (id, name) values (20, 'Demo Fund III');
+
+insert into investor (id, fund_id, name, commitment) values
+    (201, 20, 'Investor G', 2500000.00),
+    (202, 20, 'Investor H', 2500000.00);
